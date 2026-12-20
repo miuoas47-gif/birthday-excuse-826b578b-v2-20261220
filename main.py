@@ -1,23 +1,41 @@
 #!/usr/bin/env python3
-"""Write a one-line excuse for forgetting a birthday."""
+"""Write one excuse for forgetting a birthday to entry.txt.
+
+The joke is in the timing: the narrator did remember, in the small
+hours, and took the one precaution guaranteed to be undone by basic
+hygiene. A specific time and a scoreboard ending keep it short,
+human, and self-incriminating rather than blaming a device.
+"""
 
 import os
 from pathlib import Path
 
-LINE = (
-    "I didn't forget your birthday — I spent it hiding from the group chat, "
-    "because I'd already eaten the cake slice I promised to bring you."
+EXCUSE = (
+    "Sorry, I remembered your birthday at 2:47 a.m., wrote it on my hand, "
+    "then washed my hands like a responsible adult. Soap: 1, friendship: 0."
 )
 
+MAX_CHARS = 200
 
-def main() -> None:
-    # The deliverable is exactly one line of at most 200 characters.
-    assert "\n" not in LINE and len(LINE) <= 200
-    output_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
+
+def validated_line(text: str) -> str:
+    """Return text only if it is exactly one non-empty line within the cap."""
+    if not text or text != text.strip():
+        raise ValueError("excuse must be non-empty with no surrounding space")
+    if "\n" in text or "\r" in text:
+        raise ValueError("excuse must be a single line")
+    if len(text) > MAX_CHARS:
+        raise ValueError(f"excuse is {len(text)} characters, over {MAX_CHARS}")
+    return text
+
+
+def main() -> int:
+    line = validated_line(EXCUSE)
+    output_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output")
     output_dir.mkdir(parents=True, exist_ok=True)
-    entry_path = output_dir / "entry.txt"
-    entry_path.write_text(LINE + "\n", encoding="utf-8")
+    (output_dir / "entry.txt").write_text(line + "\n", encoding="utf-8")
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())
